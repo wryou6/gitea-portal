@@ -2,7 +2,7 @@
 
 **Feature Branch**: `047-oauth-session-lifecycle`
 **Created**: 2026-11-18
-**Status**: Draft
+**Status**: Accepted
 **Input**: User request: Improve the current Portal login/session design gaps, including repeated reauthentication while Gitea SSO remains signed in.
 
 ## User Scenarios & Testing
@@ -72,7 +72,7 @@ An engineer sees a reauthentication prompt only when Portal credentials are inva
 
 ### Key Entities
 
-- **Portal session**: User identity, lifecycle timestamps, revocation state, and associated delegated credentials.
+- **Portal session**: User identity, lifecycle timestamps, and associated delegated credentials.
 - **OAuth grant**: Access token, refresh token, and their expiry metadata received from Gitea.
 - **Portal session cookie**: Authenticated-encrypted browser-held session state containing the OAuth grant and lifecycle metadata.
 

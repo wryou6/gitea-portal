@@ -10,10 +10,13 @@
 
 ## 使用者與 Session
 
-- Portal 使用 Gitea OAuth delegated access。未登入時引導登入；登出清除 Portal session；逾期 session 提供重新登入並保留可恢復的工作檢視路徑。
-- Session 過期與暫時服務故障要能區別，不把網路錯誤誤報為使用者已登出。
+- Portal 使用 Gitea OAuth delegated access，並以經驗證加密的 HttpOnly Cookie 保存 Portal session 與 OAuth grant。Access token 到期前使用 refresh token 續期；有效授權續期後維持 Portal session。續期失敗時，只有確認授權已失效才要求重新登入，並保留安全的工作檢視路徑。
+- Session 閒置 12 小時或建立滿 30 天後到期；兩項期限可分別設定。Cookie 使用 SameSite=Lax，依 HTTPS 設定 Secure，並限定於 Portal 部署路徑。
+- 同一 API 程序內同一 refresh token 的並行續期共用一次更新。部署使用單一 API 程序，不支援跨程序的 refresh token 協調。
+- Session 過期、權限拒絕與暫時服務故障要能區別；403、timeout 或上游服務錯誤不得被誤報為登出。續期未確認完成的寫入請求不得自動重送。
+- 狀態變更請求須驗證 CSRF token。登出清除目前瀏覽器的 Portal Cookie，不登出 Gitea；無伺服器端 session store，因此無法立即撤銷已複製的 Cookie。舊格式 session Cookie 不接受。
 - 顯示 Gitea 使用者姓名優先於帳號，帳號可在提示／選項中辨識；缺少姓名或頭像時回退帳號及預設頭像。
-- Token 僅存後端 session，不進入前端 bundle、日誌或持久化資料。
+- OAuth token 不得出現在前端可讀資料、API response body、日誌或持久化資料中。
 
 ## 導覽及設定
 
