@@ -4,7 +4,7 @@
 
 | 階段 | Review 命令／範圍 | 結果與發現處置 | 階段 commit subject |
 | --- | --- | --- | --- |
-| Phase 2A | 待執行 | 待執行 | — |
+| Phase 2A | `codex review --uncommitted`；Phase 2A inventory、tasks、review record（共四輪，最後一輪審查修正後完整 diff） | 第一輪無 actionable findings；第二、三輪指出 T006 checkbox 與階段 Codex Review／commit gate 狀態混淆（P2）。已把 T006 限定為快照對照與 scoped checks，並在 Phase exit 獨立列出 Review、finding 處置、commit 和授權暫停。第四輪確認 85 個來源檔案逐一吻合且無重複，task 狀態與階段 gate 一致，無可確定缺陷。 | `docs(pstack): inventory upstream workflow` |
 | Phase 2B | 待執行 | 待執行 | — |
 | Phase 2C | 待執行 | 待執行 | — |
 | Phase 2D | 待執行 | 待執行 | — |

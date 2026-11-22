@@ -22,11 +22,13 @@
 
 **Gate**: Start only after explicit user authorization following Phase 1.
 
-- [ ] T004 [US2] Enumerate every upstream file and classify each item in `specs/048-codex-pstack-workflow/upstream-inventory.md`.
-- [ ] T005 [US2] Map each item’s referenced files, dependencies, expected behavior/output and acceptance method in `specs/048-codex-pstack-workflow/upstream-inventory.md`.
-- [ ] T006 [US2] Review `specs/048-codex-pstack-workflow/upstream-inventory.md` against the pinned snapshot; have the maintainer run the Phase 2A Codex Review using `quickstart.md`, record its scope/findings/dispositions in `specs/048-codex-pstack-workflow/codex-review.md`, resolve or explicitly disposition findings, run the path-scoped checks in `quickstart.md`, create the Phase 2A commit, and wait for authorization before 2B.
+- [x] T004 [US2] Enumerate every upstream file and classify each item in `specs/048-codex-pstack-workflow/upstream-inventory.md`.
+- [x] T005 [US2] Map each item’s referenced files, dependencies, expected behavior/output and acceptance method in `specs/048-codex-pstack-workflow/upstream-inventory.md`.
+- [x] T006 [US2] Reconcile `specs/048-codex-pstack-workflow/upstream-inventory.md` against the pinned snapshot and run its applicable path-scoped checks from `quickstart.md`.
 
 **Independent Test**: Every pinned source file appears exactly once with type, dependencies, output expectations and validation method.
+
+**Phase exit**: After T004–T006 are complete, the maintainer runs Codex Review on the Phase 2A diff, records and resolves or explicitly dispositions findings in `codex-review.md`, runs the scoped diff checks, creates the Phase 2A Conventional Commit, then waits for authorization before Phase 2B.
 
 ## Phase 2B: Principles and routing
 
