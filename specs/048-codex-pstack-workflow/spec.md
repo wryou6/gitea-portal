@@ -50,19 +50,19 @@
 1. **Given** 文件模型尚未經完整盤點，**When** 開始移植，**Then** 暫時保留 `specs/current/` 與 `specs/archive/`，不預判其最終去留。
 2. **Given** 完整盤點提出不同的文件模型，**When** 需要調整現有契約或歷史文件，**Then** 先提出證據與影響，經維護者確認後才採用。
 
-### User Story 4 - 切換至 Codex-native pstack 並退役 Spec Kit (Priority: P1)
+### User Story 4 - 切換至 Codex-native pstack，之後退役 Spec Kit (Priority: P1)
 
-專案維護者在移植與文件模型完成審查後，啟用 Codex-native pstack 工作流程並移除 Spec Kit 執行依賴。
+專案維護者在移植與文件模型完成審查後，啟用 Codex-native pstack 工作流程；先保留 Spec Kit 完成這個 feature 的實作與審查，之後再經授權移除其執行依賴。
 
 **Why this priority**: 專案最終目標是以 pstack 形式開發，切換需在相容性與文件政策已確認後進行。
 
-**Independent Test**: 以代表性調查、功能、錯誤修復、規劃、委派及交付情境確認 Codex 能使用新流程，並確認 Spec Kit 入口與有效依賴已移除。
+**Independent Test**: 以代表性調查、功能、錯誤修復、規劃、委派及交付情境確認 Codex 能使用新流程；Spec Kit 仍可用時完成 Phase 4 實作範圍 Converge，再由維護者執行 Codex Review，發現事項已處置或明確決定；啟用期間 Spec Kit 仍可用。授權退役 closeout 另行驗收 Spec Kit 入口與有效依賴已移除。
 
 **Acceptance Scenarios**:
 
 1. **Given** 維護者已確認移植稿和文件模型，**When** 執行切換，**Then** Codex 能從專案入口使用適當的 pstack 流程。
-2. **Given** Phase 4 實作 tasks 已完成，**When** 維護者使用 Codex Review 審查目前階段變更，**Then** 審查結果與問題處置已記錄，且所有發現都已修正或經維護者明確決定後才提交啟用 commit。
-3. **Given** Codex Review 已完成且維護者授權退役，**When** 搜尋專案有效指引和工具，**Then** 不再要求使用 Spec Kit 流程，且保留或遷移的文件連結有效。
+2. **Given** `$speckit-implement` 已完成核准的遷移實作 tasks 且 Spec Kit 仍可用，**When** 維護者在 Phase 4 Review 前執行 `$speckit-converge`，**Then** Converge 僅檢查實作與啟用範圍；補入的實作 tasks 依 clarify/plan/tasks/analyze/implement/converge 流程完成，直到沒有未完成的實作要求。Spec Kit 退役和使用者驗收後的封存屬於後續授權 closeout，不納入此 Converge 驗收範圍。Converge 完成後由維護者執行 Codex Review，處置發現後才建立保留 Spec Kit 的啟用 commit。
+3. **Given** 啟用 commit 已完成且維護者授權退役，**When** 維護者審查退役變更並完成 closeout，**Then** 不再有有效 Spec Kit 執行入口，且保留或遷移的文件連結有效。Spec Kit 退役後不再執行 Converge。
 
 ## Edge Cases
 
@@ -85,12 +85,13 @@
 - **FR-006**: 第二階段 MUST 分為上游盤點、核心原則與路由、工作流程與獨立 skills、Codex 適配、整體整合審查五個子階段；每個子階段各自 review 並提交一筆 commit。
 - **FR-007**: 移植稿 MUST 在文件模型確認及切換階段前保持停用。
 - **FR-008**: 專案文件模型 MUST 在完整盤點 pstack 後提出；初始盤點期間 MUST 暫時保留 `specs/current/` 與 `specs/archive/`，其後的去留 MUST 依盤點證據提出並由維護者確認。
-- **FR-009**: 切換 MUST 先啟用 Codex-native skills/agents 並同步專案指引；Spec Kit MUST 保留至 `$speckit-implement` 完成及維護者完成 Codex Review，之後才可經明確授權以獨立 Conventional Commit 移除其執行依賴。本 feature MUST NOT 執行 `$speckit-converge`。
+- **FR-009**: 本 feature 以 Spec Kit 完成 specify、clarify、plan、tasks、analyze、implement、converge；Converge MUST 在 Spec Kit 仍可用時，於 Phase 4 Review 前完成，範圍限於實作與啟用，不含授權後的 Spec Kit 退役及使用者驗收後的封存。若 Converge 補入實作 tasks，MUST 完成後再次執行，直到沒有未完成的實作要求。維護者於各階段執行 Codex Review，並將範圍、發現及處置記錄於 `codex-review.md`；若 review 發現需要修改規格、tasks 或實作的問題，MUST 回到 clarify/plan/tasks/analyze/implement/converge 完成修正，再交由維護者審查。Phase 4 啟用 commit MUST 保留 Spec Kit；只有取得明確授權並完成獨立 Codex Review 後，才能以另一筆 Conventional Commit 移除其執行依賴。Spec Kit 退役後不再執行 Converge。
 - **FR-010**: 切換 MUST 保留、遷移或明確處置仍有效的專案治理與產品需求文件，不得因工具退役而遺失其內容。
 - **FR-011**: 各階段 commit 前，遷移新增／改寫檔案 MUST 通過 `git diff --cached --check`；固定版本的未改寫上游 snapshot MUST 以來源 SHA 與 snapshot hash 驗證，且 MUST NOT 為通過格式檢查而改寫上游內容。本次遷移 MUST NOT 推送變更。
 - **FR-012**: 代表性 Codex 工作流程驗證 MUST 將情境、預期路由、實際結果與未解問題記錄於 `workflow-validation.md`，使 review 與後續工作可追溯。
 - **FR-013**: 移植 pstack 的 AI-facing workflow instructions MUST 保留上游語言；MUST NOT 僅為符合繁體中文文件偏好而翻譯。維護者閱讀的遷移盤點、差異與驗證紀錄仍 MUST 使用繁體中文。
 - **FR-014**: Phase 2A–2E、Phase 3、Phase 4 啟用及 Spec Kit 退役變更 MUST 由維護者以 Codex Review 審查當階段 diff，並將審查命令、審查範圍、結果與發現處置記錄於 `codex-review.md`；Phase 1 不得透過 review 載入 pstack 原文。
+- **FR-015**: Spec Kit 退役 MUST 在 Phase 4 啟用 commit 之後，經維護者明確授權、Codex Review 及獨立 Conventional Commit 完成；退役前 Codex Review 必須確認有效入口與依賴的移除範圍完整。
 
 ### Key Entities
 
@@ -105,17 +106,17 @@
 
 - **SC-001**: 所有上游項目皆出現在來源清單，並有明確的保留、適配、替代或待決策結果。
 - **SC-002**: 每個已採用的移植差異都有理由、可查證依據與行為影響；沒有未解決的重大差異即可進入切換審查。
-- **SC-003**: 遷移共有九筆階段 commits：Phase 1、Phase 2 的五個子階段、Phase 3、Phase 4 啟用、Codex Review 後的 Spec Kit 退役各一筆；Phase 2 不另加彙總 commit，且每個授權點均有維護者確認。使用者驗收後的 feature 封存依 lifecycle 另行提交。
-- **SC-004**: 代表性 Codex 任務情境全部能進入預期流程，且驗證結果記錄於 `workflow-validation.md`；無失效引用、未處置 Cursor 依賴或有效 Spec Kit 執行入口；Codex Review 的所有發現均已修正或經維護者決定。
+- **SC-003**: 遷移包含 Phase 1、Phase 2 的五個子階段、Phase 3、Phase 4 啟用及 Spec Kit 退役共九筆獨立階段 commit；Phase 2 不另加彙總 commit，且每個授權點均有維護者確認。使用者驗收後的 feature 封存依 lifecycle 另行提交。
+- **SC-004**: 代表性 Codex 任務情境全部能進入預期流程，且驗證結果記錄於 `workflow-validation.md`；Phase 4 實作與啟用範圍的 Converge 完成且 Codex Review 發現均已處置或明確決定；無失效引用或未處置 Cursor 依賴；授權退役 closeout 完成後不再有有效 Spec Kit 執行入口。
 - **SC-005**: 文件模型經完整盤點後由維護者確認，現行產品需求與必要歷史內容均有明確處置。
 - **SC-006**: AI-facing pstack/Codex workflow instructions 沒有僅為語言本地化而產生的翻譯差異；維護者閱讀的遷移紀錄使用繁體中文。
 - **SC-007**: Phase 2A–2E、Phase 3、Phase 4 啟用及 Spec Kit 退役變更都有維護者執行並記錄的 Codex Review；Phase 1 不執行 Codex Review，以免讀取 pstack 原文。
 
 ## Assumptions
 
-- 遷移本身使用現有 Spec Kit 完成 specify、clarify、plan、tasks、analyze、implement；以維護者執行的 Codex Review 取代 Converge，並在退役 commit 前保留 Spec Kit。
+- 遷移本身使用現有 Spec Kit 完成 specify、clarify、plan、tasks、analyze、implement、converge；Phase 4 Converge 與 Codex Review 在退役前完成，退役及使用者驗收後封存則依授權分開 closeout。
 - 每階段或子階段的 commit 是本次遷移的交付界線；此要求不自動套用至日後所有功能工作。
-- 047 OAuth Session Lifecycle 已完成收斂，不屬於本 feature 的待辦工作。
+- 047 OAuth Session Lifecycle 已完成，不屬於本 feature 的待辦工作。
 - 使用者可在任一審查點要求修正移植差異或文件模型；未獲授權不得進入下一階段。
 
 ## Clarifications
@@ -125,9 +126,12 @@
 - Q: 導入時 Spec Kit 的用途？ → A: 用到 pstack 切換完成，作為持續任務追蹤工具。
 - Q: 第二階段 commit 粒度？ → A: 五個移植子階段各自建立 commit。
 - Q: 第二階段是否另有一筆整體 commit？ → A: 否；五個子階段 commits 取代 Phase 2 的單一 commit，階段與退役 commits 共九筆，驗收後封存另行提交。
-- Q: 如何檢查實作完整性並安排 Spec Kit 退役？ → A: 不執行 `$speckit-converge`；`$speckit-implement` 完成後由維護者使用 Codex Review 審查並處置發現，之後才以獨立 commit 移除 Spec Kit。
-- Q: Phase 4 的啟用與 Spec Kit 退役如何提交？ → A: 分成兩筆 commit；先啟用 pstack 並保留 Spec Kit，完成 Codex Review 後再以獨立 commit 移除 Spec Kit。
 - Q: 代表性 Codex 流程的驗證證據要保存在哪裡？ → A: 記錄於 feature 目錄的 `workflow-validation.md`，包括情境、預期路由、實際結果與未解問題。
 - Q: 移植 pstack 的 AI-facing instructions 是否要翻譯成繁體中文？ → A: 不需要；保留上游語言以避免翻譯造成語意漂移。維護者閱讀的盤點、差異審查與驗證紀錄仍使用繁體中文。
 - Q: 初始文件處置？ → A: 先保留 `specs/current/` 與 `specs/archive/`，完整盤點後再確認文件模型。
-- Q: 047 OAuth Session Lifecycle 狀態？ → A: 已完成收斂，不列為本 feature 工作。
+- Q: 047 OAuth Session Lifecycle 狀態？ → A: 已完成，不列為本 feature 工作。
+
+### Session 2026-11-22
+
+- Q: 本 feature 應採用哪個 Spec Kit 工作順序？ → A: `$speckit-specify`、`$speckit-clarify`、必要時重複 clarify、`$speckit-plan`、`$speckit-tasks`、`$speckit-analyze`、`$speckit-implement`、`$speckit-converge`；Converge 補入實作 tasks 時，回到 clarify/plan/tasks/analyze/implement/converge 直到實作範圍沒有缺口。若維護者 Codex Review 發現需要修改規格、tasks 或實作的問題，完成修正後再次審查。Spec Kit 退役與驗收後封存是後續 closeout，不納入 Converge 範圍。
+- Q: Codex Review 與 Phase 4 兩筆 commit 如何安排？ → A: Converge 完成後由維護者執行 Codex Review，處理或明確決定 findings 後提交保留 Spec Kit 的啟用 commit；取得明確授權後再 review 並以獨立 commit 退役 Spec Kit。Converge 只能在 Spec Kit 退役前執行。

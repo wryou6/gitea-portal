@@ -4,7 +4,7 @@
 
 ## Summary
 
-以四階段遷移將專案開發流程轉成 Codex-native pstack：先保存停用的固定上游來源；經維護者授權後完整移植並嚴格審查原版做法的每項差異；再依完整盤點結果確認專案文件模型；最後啟用新流程，由維護者使用 Codex Review 審查，再退役 Spec Kit。Phase 4 啟用與 Spec Kit 退役分成兩筆 commit。遷移有九筆階段 commits：Phase 1、Phase 2 的五個子階段、Phase 3、Phase 4 啟用及 Codex Review 後退役各一筆；Phase 2 不另加彙總 commit。使用者驗收後的 feature 封存另依 lifecycle 提交。此 feature 不執行 `$speckit-converge`。
+以四階段遷移將專案開發流程轉成 Codex-native pstack：先保存停用的固定上游來源；經維護者授權後完整移植並嚴格審查原版做法的每項差異；再依完整盤點結果確認專案文件模型；最後啟用新流程。遷移依 specify/clarify/plan/tasks/analyze/implement/converge 流程執行，並由維護者在各階段審查點執行 Codex Review。Phase 4 的 Converge 僅涵蓋實作與啟用，在 Spec Kit 退役前完成；授權後的 Spec Kit 退役及使用者驗收後的封存是獨立 closeout。Phase 4 實作與審查完成後建立保留 Spec Kit 的啟用 commit；經明確授權後以獨立 commit 退役 Spec Kit。Phase 4 啟用與 Spec Kit 退役分成兩筆 commit。Phase 1、Phase 2 的五個子階段、Phase 3、Phase 4 啟用及 Spec Kit 退役共九筆階段 commit；Phase 2 不另加彙總 commit。使用者驗收後的 feature 封存另依 lifecycle 提交。
 
 ## Technical Context
 
@@ -30,7 +30,7 @@
 
 - **Source of truth / credentials / authorization**: 通過。只處理開發流程；不得讀取、複製或提交 `.env`、OAuth secret 或其他 credentials。
 - **Repo-wide contract changes**: 通過。無 Portal runtime/API contract 變更；產品現行契約的去留由階段三提出並經維護者確認。
-- **Spec Kit lifecycle**: 本 feature 遵循 specify/clarify/plan/tasks/analyze/implement；依使用者最新決定不執行 Converge，由維護者使用 Codex Review 作為實作審查閘門。最後 cutover 依使用者明確目標調整憲章中要求 Spec Kit 的 Development Process 條文，保留其餘產品與安全原則，並依憲章治理規則更新版本與修訂說明。
+- **Spec Kit lifecycle**: 本 feature 使用 specify/clarify/plan/tasks/analyze/implement/converge 完成 Phase 4 實作與啟用範圍；Converge 完成後由維護者執行 Codex Review。若發現需修改規格、tasks 或實作的問題，回到 clarify/plan/tasks/analyze/implement/converge 完成修正後再次審查。授權後的 Spec Kit 退役和驗收後封存是 Converge 範圍外的 gated closeout；啟用 commit 保留 Spec Kit，退役須經明確授權並另建 commit，退役後不再執行 Converge。最後 cutover 依使用者明確目標調整憲章中的 Development Process 條文，保留其餘產品與安全原則，並依憲章治理規則更新版本與修訂說明。
 - **Git**: 每個遷移階段/子階段一筆 Conventional Commit；commit 前核對 staged diff 並對遷移新增／改寫檔案執行 `git diff --cached --check`。固定版本的未改寫上游 snapshot 以來源 SHA 與 snapshot hash 驗證，不為消除上游既有 whitespace 變更原文；不推送、不 force-push、不使用 `git reset --hard` 或 `git checkout --`。
 - **Parallelism**: 移植子工作可依不重疊檔案分割；實際委派依 Codex capability 和當時授權執行，共享檔案修改序列化。Review 分離是品質要求，不得藉委派弱化主代理人整合責任。
 
@@ -93,14 +93,15 @@ specs/archive/                      暫時保留；依第三階段文件模型�
 - 初始保留 `specs/current/`、`specs/archive/` 及有效產品治理內容；如建議調整，先提交 evidence-backed alternatives 和 migration impact，待維護者確認。
 - 更新專案文件政策與 constitution 中的開發流程條文；確認版本治理、相對連結和遷移產物後建立一筆 commit。
 
-### Phase 4 — Pstack cutover, Codex Review, and Spec Kit retirement
+### Phase 4 — Pstack cutover, review, and Spec Kit retirement
 
 - 先依第三階段核准的模型啟用 Codex skills/agents，更新 `AGENTS.md`、README、migration docs 和 workflow entrypoints；保留 Spec Kit skills/scripts/templates 以供 Implement 使用。
 - 保留/搬遷核准的有效契約與歷史記錄；檢查新入口、技能/eval/文件連結及代表性工作流程，將情境、預期路由、實際結果與未解問題記錄於 `workflow-validation.md`。
-- 透過 `$speckit-implement` 完成本階段 tasks；由維護者執行 `codex review --uncommitted` 審查當階段 diff，按 review 結果修正或記錄維護者決策，將結果寫入 `codex-review.md`，再建立 Phase 4 啟用 commit；該 commit 不移除 Spec Kit。
-- 不執行 `$speckit-converge`。Codex Review 若發現未完成需求或需調整規格的問題，依 lifecycle 回到 clarify/plan/tasks/analyze/implement，再由維護者重新 review。
-- 維護者確認 Codex Review 完成並授權後，準備 Spec Kit 退役 diff；再由維護者執行 Codex Review、記錄結果並處置 findings，才以獨立 Conventional Commit 移除 Spec Kit tooling、skills、scripts、templates、workflow registry/reference。依 `quickstart.md` 執行最終 stale-reference、技能路徑與 `git diff --check`。
+- 透過 `$speckit-implement` 完成全部核准的遷移實作 tasks 後，在 Spec Kit 仍可用時執行 `$speckit-converge`；Converge 僅涵蓋實作與啟用範圍，不包含授權後的 Spec Kit 退役及使用者驗收後的封存。若追加實作 tasks，依 clarify/plan/tasks/analyze/implement/converge 完成直到沒有未完成的實作要求。
+- Converge 完成後停下，請維護者執行 Codex Review 審查 Phase 4 實作與啟用 diff，並將審查範圍、結果及發現處置記錄於 `codex-review.md`。若 review 發現需要修改規格、tasks 或實作的問題，回到 clarify/plan/tasks/analyze/implement/converge 流程完成修正，之後再次由維護者審查；其餘 findings 經維護者決定並記錄後，建立保留 Spec Kit 的 Phase 4 啟用 commit。
+- 維護者明確授權退役後，準備 Spec Kit 退役 diff；再由維護者執行 Codex Review、記錄結果並處置 findings，才以獨立 Conventional Commit 移除 Spec Kit tooling、skills、scripts、templates、workflow registry/reference。依 `quickstart.md` 執行最終 stale-reference、技能路徑與 `git diff --check`。
 - 使用者明確驗收後依現行 feature lifecycle 將遷移 feature 封存；封存為 Spec Kit 退役後的獨立 lifecycle commit，留存這次遷移的 Spec Kit artifacts 作為歷史紀錄。
+- Spec Kit 退役與使用者驗收後的 feature 封存都在 Phase 4 Converge 完成後處理；Spec Kit 移除後不再有 Converge 可用。
 
 ## Complexity Tracking
 
