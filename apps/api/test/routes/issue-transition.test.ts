@@ -1,40 +1,10 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { buildApp } from "../../src/app.js";
-import type { AppConfig } from "../../src/config/env.js";
-import { encodeSession } from "../../src/auth/session.js";
 import { withMockGitea } from "../helpers/mock-gitea.js";
-
-const config: AppConfig = {
-  giteaBaseUrl: "http://gitea.test",
-  oauthClientId: "test-client",
-  oauthClientSecret: "fake-secret",
-  oauthRedirectUri: "http://portal.test/auth/callback",
-  oauthScope: "read:user read:repository read:issue write:issue",
-  giteaTimeoutMs: 1000,
-  sessionSecret: "test-session-secret-not-for-production",
-  webOrigin: "http://portal.test",
-  port: 3001,
-};
+import { config, writeHeaders } from "../helpers/route-session.js";
 
 const appPromise = buildApp(config);
-const csrfToken = "transition-csrf";
-
-function headers() {
-  const session = encodeSession(
-    {
-      login: "engineer",
-      accessToken: "delegated-test-token",
-      expiresAt: Date.now() + 60_000,
-      csrfToken,
-    },
-    config.sessionSecret,
-  );
-  return {
-    cookie: `portal_session=${session}; portal_csrf=${csrfToken}`,
-    "x-csrf-token": csrfToken,
-  };
-}
 
 after(async () => (await appPromise).close());
 
@@ -75,7 +45,7 @@ describe("Issue status transition route", () => {
         const response = await app.inject({
           method: "POST",
           url: "/api/issues/owner/repo/1/transition",
-          headers: headers(),
+          headers: writeHeaders(),
           payload: {
             actionKey: "start-work",
             expectedUpdatedAt: "stale-version",
@@ -153,7 +123,7 @@ describe("Issue status transition route", () => {
         const response = await app.inject({
           method: "POST",
           url: "/api/issues/owner/repo/1/transition",
-          headers: headers(),
+          headers: writeHeaders(),
           payload: {
             actionKey: "start-work",
             expectedUpdatedAt: "2026-10-01T08:00:00.000Z",

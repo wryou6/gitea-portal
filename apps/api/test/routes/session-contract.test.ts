@@ -1,19 +1,7 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { buildApp } from "../../src/app.js";
-import type { AppConfig } from "../../src/config/env.js";
-
-const config: AppConfig = {
-  giteaBaseUrl: "http://gitea.test",
-  oauthClientId: "test-client",
-  oauthClientSecret: "fake-secret",
-  oauthRedirectUri: "http://portal.test/auth/callback",
-  oauthScope: "read:user read:repository read:issue write:issue",
-  giteaTimeoutMs: 1000,
-  sessionSecret: "test-session-secret-not-for-production",
-  webOrigin: "http://portal.test",
-  port: 3001,
-};
+import { config } from "../helpers/route-session.js";
 
 const appPromise = buildApp(config);
 after(async () => (await appPromise).close());

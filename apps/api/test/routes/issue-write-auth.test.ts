@@ -1,21 +1,12 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { buildApp } from "../../src/app.js";
-import type { AppConfig } from "../../src/config/env.js";
-import { encodeSession } from "../../src/auth/session.js";
 import { withMockGitea } from "../helpers/mock-gitea.js";
-
-const config: AppConfig = {
-  giteaBaseUrl: "http://gitea.test",
-  oauthClientId: "test-client",
-  oauthClientSecret: "fake-secret",
-  oauthRedirectUri: "http://portal.test/auth/callback",
-  oauthScope: "read:user read:repository read:issue write:issue",
-  giteaTimeoutMs: 1000,
-  sessionSecret: "test-session-secret-not-for-production",
-  webOrigin: "http://portal.test",
-  port: 3001,
-};
+import {
+  config,
+  sessionCookie,
+  writeHeaders,
+} from "../helpers/route-session.js";
 
 const appPromise = buildApp(config);
 const writes = [
@@ -40,18 +31,6 @@ const writes = [
     payload: {},
   },
 ] as const;
-
-function sessionCookie(expiresAt = Date.now() + 60_000) {
-  return encodeSession(
-    {
-      login: "engineer",
-      accessToken: "delegated-test-token",
-      expiresAt,
-      csrfToken: "test-csrf",
-    },
-    config.sessionSecret,
-  );
-}
 
 after(async () => (await appPromise).close());
 
@@ -78,7 +57,7 @@ describe("authenticated issue write route boundaries", () => {
           });
           assert.equal(expired.statusCode, 401, write.url);
 
-          const invalidCookie = sessionCookie().replace(/.$/, "x");
+          const invalidCookie = `${sessionCookie()}invalid`;
           const invalid = await app.inject({
             ...write,
             headers: { cookie: `portal_session=${invalidCookie}` },
@@ -133,10 +112,7 @@ describe("authenticated issue write route boundaries", () => {
         for (const write of writes) {
           const response = await app.inject({
             ...write,
-            headers: {
-              cookie: `portal_session=${sessionCookie()}; portal_csrf=test-csrf`,
-              "x-csrf-token": "test-csrf",
-            },
+            headers: writeHeaders(),
           });
           assert.equal(response.statusCode, 403, write.url);
         }
