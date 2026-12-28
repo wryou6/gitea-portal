@@ -240,15 +240,22 @@ export class GiteaClient {
     }
   }
 
-  async repositories(): Promise<GiteaRepository[]> {
-    const repositories: GiteaApiRepository[] = [];
+  private async allPages<T>(
+    pathForPage: (page: number) => string,
+  ): Promise<T[]> {
+    const items: T[] = [];
     for (let page = 1; ; page += 1) {
-      const current = await this.request<GiteaApiRepository[]>(
-        `/user/repos?page=${page}&limit=100`,
-      );
-      repositories.push(...current);
-      if (current.length < 100) break;
+      const current = await this.request<T[]>(pathForPage(page));
+      // Gitea 可能調低每頁上限，只有空頁能確認已讀完。
+      if (current.length === 0) return items;
+      items.push(...current);
     }
+  }
+
+  async repositories(): Promise<GiteaRepository[]> {
+    const repositories = await this.allPages<GiteaApiRepository>(
+      (page) => `/user/repos?page=${page}&limit=100`,
+    );
     return repositories.map(normalizeRepository);
   }
 
@@ -276,21 +283,15 @@ export class GiteaClient {
     return params;
   }
 
-  private async repositoryIssues(
+  private repositoryIssues(
     repository: RepositoryRef,
     query: IssueQuery,
   ): Promise<GiteaApiIssue[]> {
-    const issues: GiteaApiIssue[] = [];
-    const limit = 100;
-    for (let page = 1; ; page += 1) {
-      const params = this.issueSearchParams(query, page, limit);
+    return this.allPages<GiteaApiIssue>((page) => {
+      const params = this.issueSearchParams(query, page, 100);
       if (query.assignee) params.set("assigned_by", query.assignee);
-      const pageIssues = await this.request<GiteaApiIssue[]>(
-        `/repos/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.name)}/issues?${params}`,
-      );
-      issues.push(...pageIssues);
-      if (pageIssues.length < limit) return issues;
-    }
+      return `/repos/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.name)}/issues?${params}`;
+    });
   }
 
   async repositoryIssuesAllPages(
@@ -403,20 +404,13 @@ export class GiteaClient {
     );
   }
 
-  async labels(
+  labels(
     repository: RepositoryRef,
   ): Promise<Array<{ id: number; name: string; color: string }>> {
-    const labels: Array<{ id: number; name: string; color: string }> = [];
-    for (let page = 1; ; page += 1) {
-      const current = await this.request<
-        Array<{ id: number; name: string; color: string }>
-      >(
+    return this.allPages(
+      (page) =>
         `/repos/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.name)}/labels?page=${page}&limit=100`,
-      );
-      labels.push(...current);
-      // Gitea may cap the requested page size below 100.
-      if (current.length === 0) return labels;
-    }
+    );
   }
 
   createLabel(
